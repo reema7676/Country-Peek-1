@@ -1,33 +1,59 @@
 import { Link } from "react-router-dom";
+import { useFavourites } from "../context/FavouritesContext";
 
 function CountryCard({ country }) {
   const { name, flags, population, region, capital, cca3 } = country;
+
+  const { favourites, dispatch } = useFavourites();
+
+  const isSaved = favourites.some((f) => f.cca3 === cca3);
 
   return (
     <Link to={`/country/${cca3}`} className="card">
       <img
         src={flags.svg}
-        alt={`Flag of ${name.common}`}
-        className="card__flag"
+        alt={name.common}
+        className="card__img"
       />
 
       <div className="card__body">
-        <h3 className="card__name">{name.common}</h3>
+        <h3>{name.common}</h3>
 
         <p>
-          <span>Population: </span>
+          <strong>Population:</strong>{" "}
           {population.toLocaleString()}
         </p>
 
         <p>
-          <span>Region: </span>
-          {region}
+          <strong>Region:</strong> {region}
         </p>
 
         <p>
-          <span>Capital: </span>
-          {capital?.[0] ?? "N/A"}
+          <strong>Capital:</strong> {capital?.[0]}
         </p>
+
+        {/* ⭐ Favourite Button */}
+        <button
+          className={`fav-btn ${isSaved ? "fav-btn--saved" : ""}`}
+          onClick={(e) => {
+            e.preventDefault(); // 🚨 IMPORTANT (stops navigation)
+            e.stopPropagation();
+
+            if (isSaved) {
+              dispatch({
+                type: "REMOVE_FAVOURITE",
+                payload: cca3,
+              });
+            } else {
+              dispatch({
+                type: "ADD_FAVOURITE",
+                payload: country,
+              });
+            }
+          }}
+        >
+          {isSaved ? "♥ Saved" : "♡ Save"}
+        </button>
       </div>
     </Link>
   );
